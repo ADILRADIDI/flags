@@ -1,89 +1,102 @@
-import { useState } from 'react'
-import './App.css'
+import { useEffect, useState } from "react";
 
-function FormulaireInscription() {
-  const [form, setForm] = useState({ nom: '', email: '', age: '' })
-  const [submitted, setSubmitted] = useState(null)
+function App() {
+  const [countries, setCountries] = useState([]);
+  const [currentCountry, setCurrentCountry] = useState(null);
+  const [userAnswer, setUserAnswer] = useState("");
+  const [message, setMessage] = useState("");
 
-  function handleChange(e) {
-    const { name, value } = e.target
-    setForm((prev) => ({ ...prev, [name]: value }))
-  }
+  // Charger la liste des pays depuis l'API au démarrage
+  useEffect(() => {
+    fetch("https://restcountries.com/v3.1/all?fields=name,flags")
+      .then((res) => res.json())
+      .then((data) => {
+        setCountries(data);
+        setCurrentCountry(data[Math.floor(Math.random() * data.length)]);
+      });
+  }, []);
+  // Fonction pour verificationsss la res de l'utilisateur
+  const checkAnswer = () => {
+    if (!currentCountry) return;
+    const correctName = currentCountry.name.common.toLowerCase().trim();
+    const answer = userAnswer.toLowerCase().trim();
 
-  function handleSubmit(e) {
-    e.preventDefault()
-    // simple validation: ensure fields not empty
-    setSubmitted({ ...form })
-  }
+    if (answer === correctName) {
+      setMessage("Bravo !");
+    } else {
+      setMessage(`Non, c'était ${currentCountry.name.common}`);
+    }
+  };
 
-  function handleReset() {
-    setForm({ nom: '', email: '', age: '' })
-    setSubmitted(null)
-  }
+  // Fonction pour passer au drapeau suivant
+  const nextFlag = () => {
+    setMessage("");
+    setUserAnswer("");
+    setCurrentCountry(countries[Math.floor(Math.random() * countries.length)]);
+  };
 
   return (
-    <div style={{ fontFamily: 'Arial, sans-serif', padding: 20, maxWidth: 560, margin: '40px auto' }}>
-      <h1 style={{ textAlign: 'center' }}>Exercice 1 — Formulaire d'inscription</h1>
+    <div style={{ textAlign: "center", marginTop: "50px" }}>
+      <h1>🌍 Devine le Drapeau</h1>
 
-      <form onSubmit={handleSubmit} style={{ background: 'white', padding: 18, borderRadius: 8, boxShadow: '0 6px 20px rgba(0,0,0,0.06)', color: '#111' }}>
-        <div style={{ marginBottom: 12 }}>
-          <label style={{ display: 'block', marginBottom: 6, fontWeight: 600 }}>Nom</label>
-          <input
-            name="nom"
-            type="text"
-            value={form.nom}
-            onChange={handleChange}
-            placeholder="Votre nom"
-            required
-            style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid #ddd', color: '#111', background: 'white' }}
+      {currentCountry ? (
+        <>
+          <img
+            src={currentCountry.flags.png}
+            alt="drapeau"
+            width="200"
+            style={{ border: "1px solid #ccc", borderRadius: "8px" }}
           />
-        </div>
+          <div style={{ marginTop: "20px" }}>
+            <input
+              type="text"
+              placeholder="Nom du pays"
+              value={userAnswer}
+              onChange={(e) => setUserAnswer(e.target.value)}
+              style={{
+                padding: "8px",
+                borderRadius: "5px",
+                border: "1px solid #aaa",
+                width: "200px",
+              }}
+            />
+          </div>
+          <div style={{ marginTop: "10px" }}>
+            <button
+              onClick={checkAnswer}
+              style={{
+                marginRight: "10px",
+                padding: "8px 12px",
+                backgroundColor: "#4CAF50",
+                color: "white",
+                border: "none",
+                borderRadius: "5px",
+              }}
+            >
+              Vérifier
+            </button>
 
-        <div style={{ marginBottom: 12 }}>
-          <label style={{ display: 'block', marginBottom: 6, fontWeight: 600 }}>Email</label>
-          <input
-            name="email"
-            type="email"
-            value={form.email}
-            onChange={handleChange}
-            placeholder="you@example.com"
-            required
-            style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid #ddd', color: '#111', background: 'white' }}
-          />
-        </div>
+            <button
+              onClick={nextFlag}
+              style={{
+                padding: "8px 12px",
+                backgroundColor: "#2196F3",
+                color: "white",
+                border: "none",
+                borderRadius: "5px",
+              }}
+            >
+              Suivant
+            </button>
+          </div>
 
-        <div style={{ marginBottom: 12 }}>
-          <label style={{ display: 'block', marginBottom: 6, fontWeight: 600 }}>Âge</label>
-          <input
-            name="age"
-            type="number"
-            min="0"
-            value={form.age}
-            onChange={handleChange}
-            placeholder="Votre âge"
-            required
-            style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid #ddd', color: '#111', background: 'white' }}
-          />
-        </div>
-
-        <div style={{ display: 'flex', gap: 10 }}>
-          <button type="submit" style={{ padding: '8px 12px', background: '#0ea5e9', color: 'white', border: 'none', borderRadius: 6 }}>Envoyer</button>
-          <button type="button" onClick={handleReset} style={{ padding: '8px 12px', background: '#ef4444', color: 'white', border: 'none', borderRadius: 6 }}>Réinitialiser</button>
-        </div>
-      </form>
-
-      {submitted && (
-        <div style={{ marginTop: 18, background: 'white', padding: 14, borderRadius: 8, boxShadow: '0 6px 16px rgba(0,0,0,0.05)', color: '#111' }}>
-          <h3>Valeurs soumises</h3>
-          <div>Nom : <strong>{submitted.nom}</strong></div>
-          <div>Email : <strong>{submitted.email}</strong></div>
-          <div>Âge : <strong>{submitted.age}</strong></div>
-        </div>
+          <p style={{ marginTop: "15px", fontWeight: "bold" }}>{message}</p>
+        </>
+      ) : (
+        <p>Chargement des drapeaux...</p>
       )}
     </div>
-  )
+  );
 }
 
-export default function App() {
-  return <FormulaireInscription />
-}
+export default App;
