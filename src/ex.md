@@ -14,3 +14,15 @@ Enonc´e :
     — Ajouter un score ou un compteur d’essais.
     — Ajouter des niveaux de difficult´e (par continent).
     — Ajouter un timer pour rendre le jeu plus comp´etitif.
+
+
+
+
+    "name": {
+        "common": "Morocco",
+        "official": "Kingdom of Morocco",
+        "nativeName": {
+            "fra": { "official": "Royaume du Maroc", "common": "Maroc" },
+            <!-- zid zid  -->
+        }
+    }

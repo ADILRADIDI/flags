@@ -27,7 +27,7 @@ function App() {
       setMessage(`Non, c'était ${currentCountry.name.common}`);
     }
   };
-
+``
   // Fonction pour passer au drapeau suivant
   const nextFlag = () => {
     setMessage("");
